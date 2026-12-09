@@ -1,4 +1,21 @@
+node_modules/
+dist/
+coverage/
 .vscode/
 .idea/
-node_modules/
+.DS_Store
+*.log
+pnpm-debug.log*
+
+# Environment files
 .env
+.env.*
+!.env.example
+!**/.env.example
+
+# Runtime uploads
+apps/api/uploads/*
+!apps/api/uploads/.gitignore
+
+# Local-only learning notes
+docs/learning/
