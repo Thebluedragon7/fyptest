@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1796846376571,
+      "tag": "0000_military_leech",
+      "breakpoints": true
+    }
+  ]
+}
