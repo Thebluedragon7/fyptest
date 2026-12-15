@@ -32,6 +32,7 @@ after the first admin exists; further admins are created from the dashboard.
 |---|---|---|
 | Web (Vite) | http://localhost:5173 | HMR, proxies API requests to `:3000` |
 | API | http://localhost:3000 | Express |
+| API docs (Swagger) | http://localhost:3000/api/docs | Interactive OpenAPI reference |
 | MySQL | `127.0.0.1:3306` | `fyp` / `fyp`, database `fyp_test` |
 | Redis | `127.0.0.1:6379` | sessions, rate limits, stats cache |
 | Adminer | http://localhost:8080 | `pnpm docker:tools` |
@@ -75,6 +76,7 @@ apps/api
 ├── src/repositories   Drizzle queries (no HTTP types)
 ├── src/infra          MySQL, Redis, cache, sessions, logger, files
 ├── src/schemas        Zod request schemas
+├── src/docs           OpenAPI document and Swagger UI mount
 └── drizzle            Generated SQL migrations
 
 apps/web
@@ -107,52 +109,18 @@ logic, and database access.
 | `pnpm docker:reset` | Delete volumes and recreate services |
 | `pnpm docker:logs` | Follow container logs |
 
-## API overview
+## API documentation
 
-### Public / human auth
+The API is documented with OpenAPI. With the API running, open
+<http://localhost:3000/api/docs> for the interactive Swagger UI. The raw
+OpenAPI document is served at <http://localhost:3000/api/openapi.json>.
 
-```
-GET    /api/health
-GET    /api/health/live
-POST   /auth/register
-POST   /auth/login
-POST   /auth/token
-DELETE /auth/logout
-GET    /api/human              POST   /api/human
-GET    /api/human/:id          PATCH  /api/human/:id    DELETE /api/human/:id
-GET    /api/car                POST   /api/car
-GET    /api/car/:id            PATCH  /api/car/:id      DELETE /api/car/:id
-```
+Request bodies are generated from the Zod schemas in `apps/api/src/schemas`, so
+validation rules and the docs cannot drift apart. Both authentication schemes
+are documented: Bearer access tokens for human endpoints and the `fyp.sid`
+session cookie for admin endpoints.
 
-`/api/human` and `/api/car` require `Authorization: Bearer <accessToken>`.
-They are self-scoped: listing humans returns only the authenticated human, and
-car/human reads, updates, and deletes are restricted to that human's records.
-Refresh tokens are stored in MySQL and rotated on login. Access tokens expire
-after 30 minutes; refresh tokens after 7 days.
-
-### Admin session + CRUD
-
-```
-GET    /api/admin/session
-POST   /api/admin/login
-POST   /api/admin/logout
-POST   /api/admin/register        # first admin only
-GET    /api/admin/stats
-
-GET/POST            /api/admin/humans
-GET/PATCH/DELETE    /api/admin/humans/:id
-GET/POST            /api/admin/cars
-GET/PATCH/DELETE    /api/admin/cars/:id
-GET/POST            /api/admin/admins
-GET/PATCH/DELETE    /api/admin/admins/:id
-GET                 /api/admin/tokens
-DELETE              /api/admin/tokens/:id
-```
-
-Admin routes use an httpOnly session cookie (`fyp.sid`). Login is rate-limited
-to 5 attempts per 15 minutes per IP; the human login endpoint has its own limit.
-
-### Redis usage
+## Sessions and caching
 
 - **Sessions:** `connect-redis`; sessions survive API restarts.
 - **Rate limiting:** `rate-limit-redis` for both login endpoints.
