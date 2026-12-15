@@ -20,6 +20,7 @@ import { humanRouter } from "./http/routes/human.routes.js";
 import { errorHandler } from "./http/middleware/error-handler.js";
 import { requireHuman } from "./http/middleware/require-human.js";
 import { createLoginLimiter } from "./http/middleware/rate-limit.js";
+import { mountApiDocs } from "./docs/swagger.js";
 
 configurePassport();
 
@@ -38,6 +39,11 @@ export function createServer({ redis }: ServerDependencies) {
       autoLogging: !env.isTest,
     }),
   );
+
+  // Swagger UI bootstraps with an inline script, which Helmet's default
+  // Content-Security-Policy would block. Mount the docs before Helmet.
+  mountApiDocs(app);
+
   app.use(helmet());
   app.use(cors());
   app.use(express.json());

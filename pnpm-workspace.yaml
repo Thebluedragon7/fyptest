@@ -3,6 +3,12 @@ packages:
 
 engineStrict: true
 
+overrides:
+  # @esbuild-kit/core-utils pins esbuild ~0.18.20, which is affected by
+  # GHSA-67mh-4wv8-2f99. It only uses esbuild's transform API, so align it
+  # with the patched esbuild already used by drizzle-kit.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+
 # pnpm 12 blocks dependency build scripts by default. These are the only
 # packages that legitimately need to run one in this repo.
 allowBuilds:
@@ -10,6 +16,8 @@ allowBuilds:
   esbuild: true
   "@tanstack/react-router": false
   "@tanstack/router-plugin": false
+  # Optional telemetry postinstall pulled in by swagger-ui-dist.
+  "@scarf/scarf": false
 
 minimumReleaseAgeExclude:
   - "@voidzero-dev/vite-plus-core@8.4.2000"
